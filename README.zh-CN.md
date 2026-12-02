@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-8ec07c.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-7aa2f7.svg)](https://www.python.org/)
 [![零依赖](https://img.shields.io/badge/依赖-0%20(仅标准库)-e08a58.svg)](#)
+[![Built with agy](https://img.shields.io/badge/由%20agy%20全程生成-Antigravity%20CLI-83a598.svg)](#)
 
 [English](README.md) · **简体中文**
 
@@ -223,6 +224,8 @@ curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install
 或在本地仓库目录运行：`./install.sh --uninstall` / `.\install.ps1 -Uninstall`。
 
 ## 参与贡献与开源协议
+
+本项目代码、文档、预览图与 CI 均完全由 **Antigravity CLI (`agy`)** 生成，献给同样使用 `agy` 的开发者。
 
 欢迎补充新模型价格、已知限制线索或改进建议——详见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 

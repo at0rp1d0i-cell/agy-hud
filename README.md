@@ -8,6 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-8ec07c.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-7aa2f7.svg)](https://www.python.org/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(stdlib%20only)-e08a58.svg)](#)
+[![Built with agy](https://img.shields.io/badge/Built%20with-Antigravity%20CLI%20(agy)-83a598.svg)](#)
 
 **English** · [简体中文](README.zh-CN.md)
 
@@ -223,6 +224,8 @@ curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install
 Or from a local clone: `./install.sh --uninstall` / `.\install.ps1 -Uninstall`.
 
 ## Contributing & License
+
+Built entirely with **Antigravity CLI (`agy`)** — for `agy` users.
 
 Contributions (especially model pricing updates and clues for unconfirmed worker IDs) are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
