@@ -211,3 +211,5 @@ Or from a local clone: `./install.sh --uninstall`.
 Contributions (especially model pricing updates and clues for unconfirmed worker IDs) are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 Released under the [MIT License](LICENSE).
+
+> *Disclaimer: `agy-hud` is an unofficial community tool and is not affiliated with, endorsed by, or sponsored by Google, Anthropic, or OpenAI. All API cost and quota-window figures are local estimates for personal reference only.*

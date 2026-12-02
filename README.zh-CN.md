@@ -211,3 +211,5 @@ curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install
 欢迎补充新模型价格、已知限制线索或改进建议——详见 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 本项目基于 [MIT License](LICENSE) 开源。
+
+> *免责声明：`agy-hud` 为非官方社区开源工具，与 Google、Anthropic 或 OpenAI 无隶属、背书或赞助关系。所有 API 等效费用与窗口反推估值均基于本机日志估算，仅供个人参考。*
