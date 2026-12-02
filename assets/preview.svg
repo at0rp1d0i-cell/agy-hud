@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="410" viewBox="0 0 840 410" role="img" aria-label="agy-hud terminal preview">
+  <defs>
+    <style>
+      .bg { fill: #1d2021; }
+      .bar { fill: #282828; }
+      .border { fill: none; stroke: #3c3836; stroke-width: 1; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #a89984; }
+      .mono { font-family: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Consolas, monospace; font-size: 13.5px; }
+      .muted { fill: #8a8279; }
+      .track { fill: #57504a; }
+      .value { fill: #ebdbb2; }
+      .header { fill: #83a598; }
+      .ctx { fill: #8ec07c; }
+      .gem { fill: #7aa2f7; }
+      .tp { fill: #e08a58; }
+      .prompt { fill: #a89984; }
+      .section { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; fill: #665c54; letter-spacing: 0.08em; }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="839" height="409" rx="12" class="bg"/>
+  <path d="M 1 12 Q 1 1 12 1 L 828 1 Q 839 1 839 12 L 839 36 L 1 36 Z" class="bar"/>
+  <rect x="0.5" y="0.5" width="839" height="409" rx="12" class="border"/>
+
+  <!-- Window controls -->
+  <circle cx="22" cy="18.5" r="5.5" fill="#fb4934" opacity="0.85"/>
+  <circle cx="40" cy="18.5" r="5.5" fill="#fabd2f" opacity="0.85"/>
+  <circle cx="58" cy="18.5" r="5.5" fill="#8ec07c" opacity="0.85"/>
+  <text x="420" y="22.5" text-anchor="middle" class="title">agy-hud — Antigravity CLI StatusLine &amp; agy-quota</text>
+
+  <!-- Section 1: 3-line HUD -->
+  <text x="24" y="62" class="section">AGY BOTTOM STATUSLINE (3-LINE HUD)</text>
+  <rect x="20" y="72" width="800" height="84" rx="8" fill="#17191a" stroke="#32302f" stroke-width="1"/>
+
+  <text x="34" y="96" class="mono" xml:space="preserve"><tspan class="muted">Context </tspan><tspan class="ctx">━━━</tspan><tspan class="track">───────</tspan><tspan class="ctx"> 34%</tspan><tspan class="muted"> (359k/1M) </tspan><tspan class="track">│</tspan><tspan class="muted"> Cache </tspan><tspan class="ctx">77%</tspan><tspan class="muted"> (276k) </tspan><tspan class="track">·</tspan><tspan class="muted"> Tokens in </tspan><tspan class="value">1.8M</tspan><tspan class="muted"> / out </tspan><tspan class="value">42.6k</tspan></text>
+  <text x="34" y="119" class="mono" xml:space="preserve"><tspan class="muted">Gemini  </tspan><tspan class="gem">━━━━━━━</tspan><tspan class="track">───</tspan><tspan class="gem"> 72%</tspan><tspan class="muted"> (3h 23m)  </tspan><tspan class="track">│</tspan><tspan class="muted"> 7d </tspan><tspan class="gem">━━━━━━━━━</tspan><tspan class="track">─</tspan><tspan class="gem"> 86%</tspan><tspan class="muted"> (4d 10h)</tspan></text>
+  <text x="34" y="142" class="mono" xml:space="preserve"><tspan class="muted">3P      </tspan><tspan class="tp">━━━━</tspan><tspan class="track">──────</tspan><tspan class="tp"> 45%</tspan><tspan class="muted"> (1h 47m)  </tspan><tspan class="track">│</tspan><tspan class="muted"> 7d </tspan><tspan class="tp">━━━━━━━━━━</tspan><tspan class="tp"> 100%</tspan></text>
+
+  <!-- Section 2: Standalone agy-quota card -->
+  <text x="24" y="184" class="section">STANDALONE CLI ($ agy-quota)</text>
+  <rect x="20" y="194" width="800" height="196" rx="8" fill="#17191a" stroke="#32302f" stroke-width="1"/>
+
+  <text x="34" y="218" class="mono" xml:space="preserve"><tspan class="header">[Gemini Pro (High) | Ultra]</tspan><tspan class="muted">  agy v2.0.0 · updated 18:41:11 (just now)</tspan></text>
+  <text x="34" y="238" class="mono track" xml:space="preserve">────────────────────────────────────────────────────────────────────────────</text>
+  <text x="34" y="259" class="mono" xml:space="preserve"><tspan class="muted">  Gemini 5h  </tspan><tspan class="gem">━━━━━━━━━━━━</tspan><tspan class="track">────</tspan><tspan class="gem">   72.0%</tspan><tspan class="muted">  reset: </tspan><tspan class="value">in 3h 23m (today 22:05)</tspan></text>
+  <text x="34" y="279" class="mono" xml:space="preserve"><tspan class="muted">  Gemini 7d  </tspan><tspan class="gem">━━━━━━━━━━━━━━</tspan><tspan class="track">──</tspan><tspan class="gem">   86.0%</tspan><tspan class="muted">  reset: </tspan><tspan class="value">in 4d 10h (12-07 05:41)</tspan></text>
+  <text x="34" y="299" class="mono" xml:space="preserve"><tspan class="muted">  3P     5h  </tspan><tspan class="tp">━━━━━━━</tspan><tspan class="track">─────────</tspan><tspan class="tp">   45.0%</tspan><tspan class="muted">  reset: </tspan><tspan class="value">in 1h 47m (today 20:29)</tspan></text>
+  <text x="34" y="319" class="mono" xml:space="preserve"><tspan class="muted">  3P     7d  </tspan><tspan class="tp">━━━━━━━━━━━━━━━━</tspan><tspan class="tp">  100.0%</tspan><tspan class="muted">  reset: full (timer idle)</tspan></text>
+  <text x="34" y="338" class="mono track" xml:space="preserve">────────────────────────────────────────────────────────────────────────────</text>
+  <text x="34" y="358" class="mono" xml:space="preserve"><tspan class="muted">  Context    </tspan><tspan class="ctx">━━━━━</tspan><tspan class="track">───────────</tspan><tspan class="ctx">   34.2%</tspan><tspan class="muted">  (359k/1M) · cache hit: </tspan><tspan class="ctx">77.0%</tspan><tspan class="muted"> (hit 276k)</tspan></text>
+  <text x="34" y="378" class="mono" xml:space="preserve"><tspan class="muted">  Tokens     in </tspan><tspan class="value">1.8M</tspan><tspan class="muted"> / out </tspan><tspan class="value">42.6k</tspan></text>
+</svg>

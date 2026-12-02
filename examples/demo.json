@@ -1,0 +1,45 @@
+{
+  "model": {
+    "id": "gemini-pro",
+    "display_name": "Gemini Pro (High)",
+    "effort": "high"
+  },
+  "version": "2.0.0",
+  "plan_tier": "Ultra",
+  "terminal_width": 120,
+  "context_window": {
+    "total_input_tokens": 1840000,
+    "total_output_tokens": 42600,
+    "context_window_size": 1048576,
+    "used_percentage": 34.2,
+    "remaining_percentage": 65.8,
+    "current_usage": {
+      "input_tokens": 68400,
+      "output_tokens": 2150,
+      "cache_creation_input_tokens": 14200,
+      "cache_read_input_tokens": 276000
+    }
+  },
+  "quota": {
+    "gemini-5h": {
+      "remaining_fraction": 0.72,
+      "reset_time": "2099-01-01T15:30:00Z",
+      "reset_in_seconds": 12240
+    },
+    "gemini-weekly": {
+      "remaining_fraction": 0.86,
+      "reset_time": "2099-01-05T08:00:00Z",
+      "reset_in_seconds": 385200
+    },
+    "3p-5h": {
+      "remaining_fraction": 0.45,
+      "reset_time": "2099-01-01T13:50:00Z",
+      "reset_in_seconds": 6480
+    },
+    "3p-weekly": {
+      "remaining_fraction": 1.0,
+      "reset_time": "",
+      "reset_in_seconds": 0
+    }
+  }
+}
