@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_RAW_URL="${AGY_HUD_RAW_URL:-https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/statusline.py}"
+REPO_RAW_BASE="${AGY_HUD_RAW_BASE:-https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main}"
+STATUSLINE_RAW_URL="${AGY_HUD_RAW_URL:-${REPO_RAW_BASE}/statusline.py}"
+COST_RAW_URL="${AGY_HUD_COST_RAW_URL:-${REPO_RAW_BASE}/agy_cost.py}"
+
 AGY_DIR="${HOME}/.gemini/antigravity-cli"
 SCRIPT_DEST="${AGY_DIR}/statusline.py"
+COST_DEST="${AGY_DIR}/agy_cost.py"
 SETTINGS_PATH="${AGY_DIR}/settings.json"
 BIN_DIR="${HOME}/.local/bin"
-BIN_LINK="${BIN_DIR}/agy-quota"
+QUOTA_LINK="${BIN_DIR}/agy-quota"
+COST_LINK="${BIN_DIR}/agy-cost"
 
 UNINSTALL=0
 INSTALL_BIN=1
@@ -15,11 +20,11 @@ usage() {
   cat <<'EOF'
 Usage: install.sh [OPTIONS]
 
-Install or uninstall agy-hud for Antigravity CLI (agy).
+Install or uninstall agy-hud (statusLine HUD, agy-quota, and agy-cost) for Antigravity CLI (agy).
 
 Options:
-  --no-bin       Skip creating ~/.local/bin/agy-quota symlink
-  --uninstall    Remove statusline.py, agy-quota symlink, and statusLine config
+  --no-bin       Skip creating ~/.local/bin/{agy-quota,agy-cost} symlinks
+  --uninstall    Remove scripts, symlinks, and statusLine config
   -h, --help     Show this help message
 EOF
 }
@@ -52,18 +57,24 @@ if ! command -v python3 >/dev/null 2>&1; then
 fi
 
 if [[ "${UNINSTALL}" -eq 1 ]]; then
-  if [[ -L "${BIN_LINK}" ]]; then
-    target="$(readlink "${BIN_LINK}" || true)"
-    if [[ "${target}" == "${SCRIPT_DEST}" ]]; then
-      rm -f "${BIN_LINK}"
-      echo "Removed symlink: ${BIN_LINK}"
+  for pair in "${QUOTA_LINK}:${SCRIPT_DEST}" "${COST_LINK}:${COST_DEST}"; do
+    link="${pair%%:*}"
+    expected="${pair#*:}"
+    if [[ -L "${link}" ]]; then
+      target="$(readlink "${link}" || true)"
+      if [[ "${target}" == "${expected}" ]]; then
+        rm -f "${link}"
+        echo "Removed symlink: ${link}"
+      fi
     fi
-  fi
+  done
 
-  if [[ -f "${SCRIPT_DEST}" ]]; then
-    rm -f "${SCRIPT_DEST}"
-    echo "Removed script:  ${SCRIPT_DEST}"
-  fi
+  for file in "${SCRIPT_DEST}" "${COST_DEST}"; do
+    if [[ -f "${file}" ]]; then
+      rm -f "${file}"
+      echo "Removed script:  ${file}"
+    fi
+  done
 
   if [[ -f "${SETTINGS_PATH}" ]]; then
     python3 - "${SETTINGS_PATH}" "${SCRIPT_DEST}" <<'PY'
@@ -108,18 +119,25 @@ if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
-if [[ -n "${SCRIPT_DIR}" && -f "${SCRIPT_DIR}/statusline.py" ]]; then
-  cp "${SCRIPT_DIR}/statusline.py" "${SCRIPT_DEST}"
-else
-  if ! command -v curl >/dev/null 2>&1; then
-    echo "Error: curl is required for remote installation." >&2
-    exit 1
+fetch_file() {
+  local filename="$1"
+  local url="$2"
+  local dest="$3"
+  if [[ -n "${SCRIPT_DIR}" && -f "${SCRIPT_DIR}/${filename}" ]]; then
+    cp "${SCRIPT_DIR}/${filename}" "${dest}"
+  else
+    if ! command -v curl >/dev/null 2>&1; then
+      echo "Error: curl is required for remote installation." >&2
+      exit 1
+    fi
+    curl -fsSL "${url}" -o "${dest}"
   fi
-  curl -fsSL "${REPO_RAW_URL}" -o "${SCRIPT_DEST}"
-fi
+  chmod +x "${dest}"
+  echo "Installed script: ${dest}"
+}
 
-chmod +x "${SCRIPT_DEST}"
-echo "Installed script: ${SCRIPT_DEST}"
+fetch_file "statusline.py" "${STATUSLINE_RAW_URL}" "${SCRIPT_DEST}"
+fetch_file "agy_cost.py" "${COST_RAW_URL}" "${COST_DEST}"
 
 python3 - "${SETTINGS_PATH}" "${SCRIPT_DEST}" <<'PY'
 import json
@@ -164,8 +182,9 @@ PY
 
 if [[ "${INSTALL_BIN}" -eq 1 ]]; then
   mkdir -p "${BIN_DIR}"
-  ln -sf "${SCRIPT_DEST}" "${BIN_LINK}"
-  echo "Linked CLI:       ${BIN_LINK}"
+  ln -sf "${SCRIPT_DEST}" "${QUOTA_LINK}"
+  ln -sf "${COST_DEST}" "${COST_LINK}"
+  echo "Linked CLIs:      ${QUOTA_LINK}, ${COST_LINK}"
   case ":${PATH}:" in
     *":${BIN_DIR}:"*) ;;
     *)
@@ -177,5 +196,6 @@ if [[ "${INSTALL_BIN}" -eq 1 ]]; then
 fi
 
 echo ""
-echo "Done! Start \`agy\` to see the HUD, or preview right away with:"
-echo "  ${SCRIPT_DEST} --demo"
+echo "Done! Start \`agy\` to see the HUD, or run:"
+echo "  agy-quota --demo"
+echo "  agy-cost"

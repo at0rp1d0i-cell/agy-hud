@@ -1,0 +1,14 @@
+[
+  {
+    "tier": "Google AI Pro",
+    "from": "2026-11-19",
+    "to": "2026-11-30",
+    "monthly_usd": 19.99
+  },
+  {
+    "tier": "Google AI Ultra",
+    "from": "2026-12-01",
+    "to": null,
+    "monthly_usd": 249.99
+  }
+]

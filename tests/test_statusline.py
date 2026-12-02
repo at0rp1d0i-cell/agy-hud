@@ -112,11 +112,17 @@ class StatuslineTests(unittest.TestCase):
                 check=True,
             )
             installed_script = agy_dir / "statusline.py"
+            installed_cost = agy_dir / "agy_cost.py"
             self.assertTrue(installed_script.exists())
+            self.assertTrue(installed_cost.exists())
             self.assertTrue(os.access(installed_script, os.X_OK))
+            self.assertTrue(os.access(installed_cost, os.X_OK))
             bin_link = home / ".local" / "bin" / "agy-quota"
+            cost_link = home / ".local" / "bin" / "agy-cost"
             self.assertTrue(bin_link.is_symlink())
+            self.assertTrue(cost_link.is_symlink())
             self.assertEqual(bin_link.resolve(), installed_script.resolve())
+            self.assertEqual(cost_link.resolve(), installed_cost.resolve())
 
             updated = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(updated["model"], "test-model")
@@ -124,19 +130,23 @@ class StatuslineTests(unittest.TestCase):
             self.assertTrue(updated["statusLine"]["enabled"])
             self.assertTrue((agy_dir / "settings.json.bak.agy-hud").exists())
 
-            # Pipe demo.json into installed script to simulate agy statusLine invocation
+            # Pipe demo.json twice into installed script: plan-history.jsonl should record tier once
             demo_bytes = (REPO_ROOT / "examples" / "demo.json").read_bytes()
-            pipe_proc = subprocess.run(
-                [str(installed_script)],
-                input=demo_bytes,
-                env=env,
-                capture_output=True,
-                check=True,
-            )
-            self.assertIn(b"Context", pipe_proc.stdout)
+            for _ in range(2):
+                pipe_proc = subprocess.run(
+                    [str(installed_script)],
+                    input=demo_bytes,
+                    env=env,
+                    capture_output=True,
+                    check=True,
+                )
+                self.assertIn(b"Context", pipe_proc.stdout)
             self.assertTrue((agy_dir / "statusline-latest.json").exists())
+            history_file = agy_dir / "plan-history.jsonl"
+            self.assertTrue(history_file.exists())
+            self.assertEqual(len(history_file.read_text(encoding="utf-8").splitlines()), 1)
 
-            # Uninstall should remove statusLine, script, symlink, and keep user's other settings
+            # Uninstall should remove statusLine, scripts, symlinks, and keep user's other settings
             subprocess.run(
                 ["bash", str(REPO_ROOT / "install.sh"), "--uninstall"],
                 env=env,
@@ -145,7 +155,9 @@ class StatuslineTests(unittest.TestCase):
                 check=True,
             )
             self.assertFalse(installed_script.exists())
+            self.assertFalse(installed_cost.exists())
             self.assertFalse(bin_link.exists())
+            self.assertFalse(cost_link.exists())
             after = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(after, {"model": "test-model"})
 

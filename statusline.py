@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 SNAPSHOT_PATH = Path.home() / ".gemini" / "antigravity-cli" / "statusline-latest.json"
+PLAN_HISTORY_PATH = Path.home() / ".gemini" / "antigravity-cli" / "plan-history.jsonl"
 
 
 def fg_hex(hex_color: str) -> str:
@@ -569,6 +570,32 @@ def build_demo_snapshot() -> dict[str, Any]:
     }
 
 
+def record_plan_tier_change(plan_tier: str | None, path: Path = PLAN_HISTORY_PATH) -> None:
+    """Append a timestamped record only when plan_tier changes (zero writes on normal turns)."""
+    tier = (plan_tier or "").strip()
+    if not tier:
+        return
+    last_tier: str | None = None
+    try:
+        if path.exists():
+            lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            if lines:
+                last_obj = json.loads(lines[-1])
+                if isinstance(last_obj, dict):
+                    last_tier = str(last_obj.get("plan_tier") or "").strip()
+        if last_tier == tier:
+            return
+        path.parent.mkdir(parents=True, exist_ok=True)
+        entry = {
+            "timestamp": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "plan_tier": tier,
+        }
+        with path.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except (OSError, json.JSONDecodeError):
+        pass
+
+
 def run_statusline_mode() -> int:
     raw = sys.stdin.buffer.read()
     if not raw.strip():
@@ -579,6 +606,7 @@ def run_statusline_mode() -> int:
     except (UnicodeDecodeError, json.JSONDecodeError):
         return 0
     if isinstance(data, dict):
+        record_plan_tier_change(data.get("plan_tier"))
         sys.stdout.write(render_hud(data, live=False))
     return 0
 

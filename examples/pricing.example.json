@@ -1,0 +1,9 @@
+{
+  "gemini-flash-worker-agy": {
+    "input": 1.50,
+    "cache_read": 0.075,
+    "output": 7.50,
+    "source": "custom",
+    "note": "override proxy rate for internal orchestrator worker"
+  }
+}
