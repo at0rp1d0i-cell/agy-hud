@@ -259,8 +259,8 @@ BUILTIN_PRICING: dict[str, dict[str, Any]] = {
 DEFAULT_PLAN_MONTHLY_USD: dict[str, float] = {
     "google ai pro": 19.99,
     "pro": 19.99,
-    "google ai ultra": 249.99,
-    "ultra": 249.99,
+    "google ai ultra": 199.99,
+    "ultra": 199.99,
 }
 
 EFFORT_SUFFIX_RE = re.compile(
@@ -278,7 +278,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "arg_until": "Include turns on or before local date YYYY-MM-DD",
         "arg_days": "Include only the last N local calendar days (including today)",
         "arg_today": "Include only today's usage",
-        "arg_plan": "Compare total cost against a monthly subscription price in USD (e.g. 19.99 or 249.99)",
+        "arg_plan": "Compare total cost against a monthly subscription price in USD (e.g. 19.99 or 199.99)",
         "arg_plans_file": "Path to subscription periods JSON (default: ~/.gemini/antigravity-cli/plans.json)",
         "arg_pricing_file": "Path to custom pricing overrides JSON (default: ~/.gemini/antigravity-cli/pricing.json)",
         "arg_update_pricing": "Download latest LiteLLM pricing catalog to local cache and exit",
@@ -337,7 +337,7 @@ MESSAGES: dict[str, dict[str, str]] = {
         "arg_until": "仅统计该本地日期及之前（YYYY-MM-DD）",
         "arg_days": "仅统计最近 N 个本地自然日（含今天）",
         "arg_today": "仅统计今天的用量",
-        "arg_plan": "与指定订阅月费（美元，如 19.99 或 249.99）对比回本倍数",
+        "arg_plan": "与指定订阅月费（美元，如 19.99 或 199.99）对比回本倍数",
         "arg_plans_file": "分段订阅配置文件路径（默认 ~/.gemini/antigravity-cli/plans.json）",
         "arg_pricing_file": "自定义价格覆盖 JSON 路径（默认 ~/.gemini/antigravity-cli/pricing.json）",
         "arg_update_pricing": "从 LiteLLM 拉取最新价格表缓存到本地并退出",
@@ -1368,7 +1368,7 @@ def build_demo_data() -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[s
     today = now.astimezone().date()
     plans = [
         {"tier": "Google AI Pro", "from": (today - dt.timedelta(days=5)).isoformat(), "to": (today - dt.timedelta(days=2)).isoformat(), "monthly_usd": 19.99},
-        {"tier": "Google AI Ultra", "from": (today - dt.timedelta(days=1)).isoformat(), "to": None, "monthly_usd": 249.99},
+        {"tier": "Google AI Ultra", "from": (today - dt.timedelta(days=1)).isoformat(), "to": None, "monthly_usd": 199.99},
     ]
     return events, snapshot, plans
 

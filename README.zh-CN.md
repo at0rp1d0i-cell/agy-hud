@@ -110,7 +110,7 @@ agy-cost --by-effort                    # 按思考深度展开各模型（low /
 agy-cost --family gemini                # 只看 Gemini（或 --family 3p 只看 3P）
 agy-cost --daily                        # 附带按日明细表（Gemini / 3P / 合计）
 agy-cost --windows                      # 仅看当前 5h/7d 窗口估值反推
-agy-cost --since 2026-12-01 --plan 250  # 对比指定区间与月费（如 $250/月）的回本倍数
+agy-cost --since 2026-12-01 --plan 199.99  # 对比指定区间与月费（如 $199.99/月）的回本倍数
 agy-cost --today                        # 只看今天（或 --days 7 看近 7 天）
 agy-cost --update-pricing               # 可选：同步 LiteLLM 最新价格表到本地缓存
 agy-cost --json                         # 输出机器可读 JSON
@@ -124,7 +124,7 @@ agy-cost --json                         # 输出机器可读 JSON
 ```json
 [
   { "tier": "Google AI Pro",   "from": "2026-11-19", "to": "2026-11-30", "monthly_usd": 19.99 },
-  { "tier": "Google AI Ultra", "from": "2026-12-01", "to": null,         "monthly_usd": 249.99 }
+  { "tier": "Google AI Ultra", "from": "2026-12-01", "to": null,         "monthly_usd": 199.99 }
 ]
 ```
 

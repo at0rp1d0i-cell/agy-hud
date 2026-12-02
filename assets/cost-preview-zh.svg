@@ -56,7 +56,7 @@
   <!-- Plans -->
   <text x="24" y="438" class="mono header bold">分段订阅回本统计（Pro / Ultra）</text>
   <text x="24" y="457" class="mono" xml:space="preserve"><tspan class="value">  Google AI Pro      </tspan><tspan class="muted">2026-11-27..2026-11-30 (4d)  </tspan><tspan class="gem">Gemini   $74.25</tspan><tspan class="tp">  3P   $0.00</tspan><tspan class="ok bold">     $74.25</tspan><tspan class="warn"> (3.71x of $19.99/mo)</tspan></text>
-  <text x="24" y="475" class="mono" xml:space="preserve"><tspan class="value">  Google AI Ultra    </tspan><tspan class="muted">2026-12-01..now        (2d)  </tspan><tspan class="gem">Gemini   $73.73</tspan><tspan class="tp">  3P  $26.50</tspan><tspan class="ok bold">    $100.23</tspan><tspan class="warn"> (0.40x of $249.99/mo)</tspan></text>
+  <text x="24" y="475" class="mono" xml:space="preserve"><tspan class="value">  Google AI Ultra    </tspan><tspan class="muted">2026-12-01..now        (2d)  </tspan><tspan class="gem">Gemini   $73.73</tspan><tspan class="tp">  3P  $26.50</tspan><tspan class="ok bold">    $100.23</tspan><tspan class="warn"> (0.50x of $199.99/mo)</tspan></text>
 
   <!-- Windows -->
   <text x="24" y="505" class="mono header bold">当前额度窗口反推估值</text>

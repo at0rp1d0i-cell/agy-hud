@@ -110,7 +110,7 @@ agy-cost --by-effort                    # Expand each model by reasoning effort 
 agy-cost --family gemini                # Only Gemini models (or --family 3p)
 agy-cost --daily                        # Add per-day Gemini / 3P / Total breakdown
 agy-cost --windows                      # Only current 5h/7d quota window back-calculation
-agy-cost --since 2026-12-01 --plan 250  # Check ROI against a $250/mo plan for a date range
+agy-cost --since 2026-12-01 --plan 199.99  # Check ROI against a $199.99/mo plan for a date range
 agy-cost --today                        # Today only (or --days 7)
 agy-cost --update-pricing               # Optional: cache latest LiteLLM pricing locally
 agy-cost --json                         # Machine-readable JSON output
@@ -124,7 +124,7 @@ Historical `transcript.jsonl` files do not store `plan_tier`. To split historica
 ```json
 [
   { "tier": "Google AI Pro",   "from": "2026-11-19", "to": "2026-11-30", "monthly_usd": 19.99 },
-  { "tier": "Google AI Ultra", "from": "2026-12-01", "to": null,         "monthly_usd": 249.99 }
+  { "tier": "Google AI Ultra", "from": "2026-12-01", "to": null,         "monthly_usd": 199.99 }
 ]
 ```
 
