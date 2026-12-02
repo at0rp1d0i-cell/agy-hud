@@ -83,18 +83,20 @@ class StatuslineTests(unittest.TestCase):
 
     def test_cli_demo_does_not_create_snapshot(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            env = {**os.environ, "HOME": tmp}
+            env = {**os.environ, "HOME": tmp, "USERPROFILE": tmp}
             proc = subprocess.run(
                 [sys.executable, str(REPO_ROOT / "statusline.py"), "--demo", "--lang", "en"],
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             )
             self.assertIn("Gemini Pro (High)", proc.stdout)
             snap = Path(tmp) / ".gemini" / "antigravity-cli" / "statusline-latest.json"
             self.assertFalse(snap.exists())
 
+    @unittest.skipIf(sys.platform == "win32", "install.sh targets POSIX shells")
     def test_install_and_uninstall_preserve_existing_settings(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
@@ -109,6 +111,7 @@ class StatuslineTests(unittest.TestCase):
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             )
             installed_script = agy_dir / "statusline.py"
@@ -152,12 +155,68 @@ class StatuslineTests(unittest.TestCase):
                 env=env,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             )
             self.assertFalse(installed_script.exists())
             self.assertFalse(installed_cost.exists())
             self.assertFalse(bin_link.exists())
             self.assertFalse(cost_link.exists())
+            after = json.loads(settings.read_text(encoding="utf-8"))
+            self.assertEqual(after, {"model": "test-model"})
+
+    @unittest.skipUnless(sys.platform == "win32", "install.ps1 targets Windows")
+    def test_windows_install_and_uninstall_preserve_existing_settings(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            agy_dir = home / ".gemini" / "antigravity-cli"
+            agy_dir.mkdir(parents=True)
+            settings = agy_dir / "settings.json"
+            settings.write_text(json.dumps({"model": "test-model"}) + "\n", encoding="utf-8")
+
+            env = {**os.environ, "HOME": tmp, "USERPROFILE": tmp}
+            subprocess.run(
+                ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            )
+            installed_script = agy_dir / "statusline.py"
+            installed_cost = agy_dir / "agy_cost.py"
+            self.assertTrue(installed_script.exists())
+            self.assertTrue(installed_cost.exists())
+            self.assertTrue((home / ".local" / "bin" / "agy-quota.cmd").exists())
+            self.assertTrue((home / ".local" / "bin" / "agy-cost.cmd").exists())
+
+            updated = json.loads(settings.read_text(encoding="utf-8"))
+            self.assertEqual(updated["model"], "test-model")
+            self.assertIn("statusline.py", updated["statusLine"]["command"])
+            self.assertTrue(updated["statusLine"]["enabled"])
+
+            demo_bytes = (REPO_ROOT / "examples" / "demo.json").read_bytes()
+            pipe_proc = subprocess.run(
+                [sys.executable, str(installed_script)],
+                input=demo_bytes,
+                env=env,
+                capture_output=True,
+                check=True,
+            )
+            self.assertIn(b"Context", pipe_proc.stdout)
+            self.assertTrue((agy_dir / "statusline-latest.json").exists())
+            self.assertTrue((agy_dir / "plan-history.jsonl").exists())
+
+            subprocess.run(
+                ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1"), "-Uninstall"],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=True,
+            )
+            self.assertFalse(installed_script.exists())
+            self.assertFalse(installed_cost.exists())
             after = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(after, {"model": "test-model"})
 

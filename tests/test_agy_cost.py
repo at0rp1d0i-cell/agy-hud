@@ -121,17 +121,22 @@ class AgyCostTests(unittest.TestCase):
             self.assertEqual(len(events), 2)
             self.assertEqual(events[1]["model"], "gemini-4-neon-high")
 
-            # CLI --demo --json in both languages
-            proc = subprocess.run(
-                [sys.executable, str(REPO_ROOT / "agy_cost.py"), "--demo", "--json"],
-                capture_output=True,
-                text=True,
-                check=True,
-            )
-            payload = json.loads(proc.stdout)
-            self.assertGreater(payload["combined"]["cost_usd"], 0)
-            self.assertEqual(len(payload["windows"]), 4)
-            self.assertEqual(len(payload["plans"]), 2)
+            # CLI --demo --json and rendered EN/ZH output (verifies UTF-8 stdio on Windows too)
+            for args in (["--demo", "--json"], ["--demo", "--lang", "en"], ["--demo", "--lang", "zh"]):
+                proc = subprocess.run(
+                    [sys.executable, str(REPO_ROOT / "agy_cost.py"), *args],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=True,
+                )
+                if "--json" in args:
+                    payload = json.loads(proc.stdout)
+                    self.assertGreater(payload["combined"]["cost_usd"], 0)
+                    self.assertEqual(len(payload["windows"]), 4)
+                    self.assertEqual(len(payload["plans"]), 2)
+                else:
+                    self.assertIn("gemini-4-neon", proc.stdout)
 
 
 if __name__ == "__main__":

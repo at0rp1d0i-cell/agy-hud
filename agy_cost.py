@@ -1373,7 +1373,18 @@ def build_demo_data() -> tuple[list[dict[str, Any]], dict[str, Any], list[dict[s
     return events, snapshot, plans
 
 
+def _ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _ensure_utf8_stdio()
     help_lang = detect_lang()
     msg = MESSAGES[help_lang]
 

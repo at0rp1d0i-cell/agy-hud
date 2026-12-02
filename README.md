@@ -27,13 +27,21 @@
 
 ## Quick Start
 
-### One-line install (macOS / Linux)
+### One-line install
+
+**macOS / Linux:**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash
 ```
 
-Installs `statusline.py` + `agy_cost.py` into `~/.gemini/antigravity-cli/`, safely merges `statusLine` into `settings.json` (with an automatic backup to `settings.json.bak.agy-hud`), and symlinks `~/.local/bin/{agy-quota,agy-cost}`.
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.ps1 | iex
+```
+
+Installs `statusline.py` + `agy_cost.py` into `~/.gemini/antigravity-cli/`, safely merges `statusLine` into `settings.json` (with an automatic backup to `settings.json.bak.agy-hud`), and creates `agy-quota` / `agy-cost` commands in `~/.local/bin/`.
 
 Try it right away (no `agy` session required):
 
@@ -200,11 +208,19 @@ Approximate or unconfirmed rows are explicitly marked with `~` rather than prese
 
 ## Uninstall
 
+**macOS / Linux:**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash -s -- --uninstall
 ```
 
-Or from a local clone: `./install.sh --uninstall`.
+**Windows (PowerShell):**
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.ps1))) -Uninstall
+```
+
+Or from a local clone: `./install.sh --uninstall` / `.\install.ps1 -Uninstall`.
 
 ## Contributing & License
 

@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-latest, windows-latest]
         python-version: ["3.10", "3.12", "3.13"]
 
     steps:
@@ -28,23 +28,21 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Run unit & integration tests
-        run: python3 -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
 
-      - name: Check shell script syntax
+      - name: Check bash installer syntax (POSIX)
+        if: runner.os != 'Windows'
         run: bash -n install.sh
+
+      - name: Check PowerShell installer syntax (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\install.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+          Write-Host "OK PowerShell syntax: install.ps1"
 
       - name: Validate JSON examples and SVG assets
         run: |
-          python3 - <<'PY'
-          import json
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          for p in Path("examples").glob("*.json"):
-              json.loads(p.read_text(encoding="utf-8"))
-              print(f"OK JSON: {p}")
-
-          for p in Path("assets").glob("*.svg"):
-              ET.parse(p)
-              print(f"OK SVG:  {p}")
-          PY
+          python -c "import json, xml.etree.ElementTree as ET, pathlib; [json.loads(p.read_text(encoding='utf-8')) for p in pathlib.Path('examples').glob('*.json')]; [ET.parse(p) for p in pathlib.Path('assets').glob('*.svg')]; print('OK JSON & SVG')"

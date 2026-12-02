@@ -27,13 +27,21 @@
 
 ## 快速开始
 
-### 一键安装（macOS / Linux）
+### 一键安装
+
+**macOS / Linux：**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash
 ```
 
-自动安装 `statusline.py` 与 `agy_cost.py` 到 `~/.gemini/antigravity-cli/`，无损写入 `settings.json`（首次自动备份为 `settings.json.bak.agy-hud`），并创建 `~/.local/bin/{agy-quota,agy-cost}` 软链。
+**Windows（PowerShell）：**
+
+```powershell
+irm https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.ps1 | iex
+```
+
+自动安装 `statusline.py` 与 `agy_cost.py` 到 `~/.gemini/antigravity-cli/`，无损写入 `settings.json`（首次自动备份为 `settings.json.bak.agy-hud`），并在 `~/.local/bin/` 下创建 `agy-quota` 与 `agy-cost` 命令入口。
 
 无需先启动 `agy`，可立刻预览效果：
 
@@ -200,11 +208,19 @@ agy-cost --json                         # 输出机器可读 JSON
 
 ## 卸载
 
+**macOS / Linux：**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash -s -- --uninstall
 ```
 
-或在本地仓库目录运行：`./install.sh --uninstall`。
+**Windows（PowerShell）：**
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.ps1))) -Uninstall
+```
+
+或在本地仓库目录运行：`./install.sh --uninstall` / `.\install.ps1 -Uninstall`。
 
 ## 参与贡献与开源协议
 

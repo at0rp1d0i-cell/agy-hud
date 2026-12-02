@@ -653,7 +653,18 @@ def run_viewer_mode(args: argparse.Namespace) -> int:
     return 0
 
 
+def _ensure_utf8_stdio() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main() -> int:
+    _ensure_utf8_stdio()
     if not sys.stdin.isatty() and len(sys.argv) == 1:
         return run_statusline_mode()
 
