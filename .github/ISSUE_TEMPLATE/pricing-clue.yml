@@ -1,0 +1,49 @@
+name: Model Pricing / Mapping Clue
+description: Report a new agy model ID, updated official API price, or clues for estimated models (e.g. gemini-flash-worker-agy).
+title: "[pricing] "
+labels: ["pricing"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep `agy-cost` accurate! Official provider docs or observed `agy` transcript evidence are especially helpful.
+  - type: input
+    id: model_id
+    attributes:
+      label: Model ID
+      description: Exact `model` string seen in `transcript.jsonl` or `agy models`.
+      placeholder: e.g. gemini-flash-worker-agy, claude-sonnet-5-5-high
+    validations:
+      required: true
+  - type: dropdown
+    id: family
+    attributes:
+      label: Model Family
+      options:
+        - Gemini
+        - 3P (Anthropic Claude)
+        - 3P (OpenAI / gpt-oss)
+        - 3P (Other)
+        - Unknown
+    validations:
+      required: true
+  - type: textarea
+    id: pricing_or_clue
+    attributes:
+      label: Official Pricing or Underlying Model Clue
+      description: Share input / cache-read / output rates (USD per 1M tokens), any long-context threshold, or evidence about what underlying model an internal worker maps to.
+      placeholder: |
+        Input: $X.XX / 1M
+        Cache read: $X.XX / 1M
+        Output: $X.XX / 1M
+        Long-context tier (if any): ...
+    validations:
+      required: true
+  - type: input
+    id: source_url
+    attributes:
+      label: Source URL / Evidence
+      description: Official pricing page link, changelog entry, or observation notes.
+      placeholder: https://ai.google.dev/gemini-api/docs/pricing
+    validations:
+      required: false

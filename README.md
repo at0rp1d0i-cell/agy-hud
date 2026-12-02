@@ -1,48 +1,58 @@
+<div align="center">
+
 # agy-hud
 
-**English** | [简体中文](README.zh-CN.md)
+**A zero-dependency HUD `statusLine`, quota card (`agy-quota`), and API cost / quota-window value estimator (`agy-cost`) for Antigravity CLI (`agy`).**
 
-A zero-dependency 3-line HUD `statusLine`, standalone quota viewer (`agy-quota`), and equivalent API cost / quota-window valuation CLI (`agy-cost`) for **Antigravity CLI (`agy`)**.
+[![CI](https://github.com/at0rp1d0i-cell/agy-hud/actions/workflows/ci.yml/badge.svg)](https://github.com/at0rp1d0i-cell/agy-hud/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-8ec07c.svg)](LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-7aa2f7.svg)](https://www.python.org/)
+[![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(stdlib%20only)-e08a58.svg)](#)
 
-![agy-hud terminal preview](assets/preview.svg)
+**English** · [简体中文](README.zh-CN.md)
 
-## Features
+</div>
 
-- **3-line column-aligned HUD** inside `agy`:
-  - **Line 1 (`Context`)**: current context window usage bar, percentage, token count, prompt cache hit rate, and session cumulative `in / out` tokens.
-  - **Line 2 (`Gemini`)**: 5-hour and 7-day remaining quota bars with reset countdowns.
-  - **Line 3 (`3P`)**: 5-hour and 7-day third-party model quota bars with reset countdowns.
-- **Standalone quota card (`agy-quota`)**: inspects the latest snapshot captured by `agy` (written atomically to `~/.gemini/antigravity-cli/statusline-latest.json`) with live reset countdowns, `--watch`, `--hud`, and `--json`.
-- **API cost & subscription value estimator (`agy-cost`)**:
-  - Scans local `agy` transcripts (`~/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl`) with an `mtime` cache so it never slows down the bottom HUD.
-  - Separates **Gemini** and **3P** models (Claude, Vertex AI `gpt-oss`, etc.) and shows **Combined** totals.
-  - Aggregates by **base model** by default (e.g., `gemini-4-neon`, `gemini-4-hydrogen`), or breaks down by reasoning depth with `--by-effort`.
-  - **Back-calculates active quota window value**: combines `statusline-latest.json` (`remaining_fraction` + `reset_time`) with local spend inside `[reset_time - 5h/7d, now]` to estimate the implied full dollar value and remaining dollar value of your current 5h and 7d windows.
-  - **Multi-plan ROI tracking (e.g. Pro → Ultra)**: supports `--since/--until`, explicit `~/.gemini/antigravity-cli/plans.json`, and automatic `plan_tier` transition logging (`plan-history.jsonl`) from `statusline.py`.
-- **Warm-dark semantic palette**: Gruvbox-harmonized 24-bit TrueColor using thin bars (`━` / `─`).
-- **Auto EN / ZH**: detects `LANG` / `LC_ALL` automatically, or override via `--lang en|zh` / `AGY_HUD_LANG`.
-- **Zero dependencies**: pure Python 3 standard library.
+<p align="center">
+  <img src="assets/preview.svg" alt="agy-hud 3-line statusLine and agy-quota card preview" width="840"/>
+</p>
 
-## Quick Install
+## Why agy-hud?
 
-### Option 1: One-line installer (macOS / Linux)
+- **See context, cache, and quotas at a glance**: a 3-line column-aligned Gruvbox TrueColor HUD right inside `agy` — Context + Cache hit + Session Tokens on line 1, Gemini 5h/7d on line 2, 3P 5h/7d on line 3.
+- **Know what your subscription is actually worth (`agy-cost`)**: scans local `agy` transcripts with an `mtime` cache, prices Gemini and 3P usage against official API rates, and **back-calculates the dollar value of your active 5h and 7d quota windows**.
+- **Zero dependencies, offline by default**: pure Python 3 standard library, auto EN / ZH localization, and lossless `settings.json` installation.
+
+---
+
+## Quick Start
+
+### One-line install (macOS / Linux)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash
 ```
 
-This will:
-1. Install `statusline.py` and `agy_cost.py` to `~/.gemini/antigravity-cli/`.
-2. Safely merge `statusLine` into `~/.gemini/antigravity-cli/settings.json` (backing up your existing config to `settings.json.bak.agy-hud` without touching other settings).
-3. Symlink `~/.local/bin/agy-quota` and `~/.local/bin/agy-cost`.
+Installs `statusline.py` + `agy_cost.py` into `~/.gemini/antigravity-cli/`, safely merges `statusLine` into `settings.json` (with an automatic backup to `settings.json.bak.agy-hud`), and symlinks `~/.local/bin/{agy-quota,agy-cost}`.
 
-### Option 2: Ask `agy` to install it
+Try it right away (no `agy` session required):
+
+```bash
+agy-quota --demo
+agy-cost --demo
+```
+
+<details>
+<summary><strong>Option 2: Ask <code>agy</code> to install it for you</strong></summary>
 
 Paste this directly into `agy`:
 
 > Install https://github.com/at0rp1d0i-cell/agy-hud by running its `install.sh` (or downloading `statusline.py` and `agy_cost.py` to `~/.gemini/antigravity-cli/`, enabling `statusLine` in `~/.gemini/antigravity-cli/settings.json`, and symlinking `~/.local/bin/agy-quota` and `~/.local/bin/agy-cost`).
 
-### Option 3: Manual install
+</details>
+
+<details>
+<summary><strong>Option 3: Manual install</strong></summary>
 
 ```bash
 mkdir -p ~/.gemini/antigravity-cli ~/.local/bin
@@ -55,7 +65,7 @@ ln -sf ~/.gemini/antigravity-cli/statusline.py ~/.local/bin/agy-quota
 ln -sf ~/.gemini/antigravity-cli/agy_cost.py ~/.local/bin/agy-cost
 ```
 
-Then add `statusLine` to `~/.gemini/antigravity-cli/settings.json` (replace `/path/to/home` with your actual `$HOME`):
+Add `statusLine` to `~/.gemini/antigravity-cli/settings.json` (replace `/path/to/home` with your `$HOME`):
 
 ```json
 {
@@ -68,39 +78,48 @@ Then add `statusLine` to `~/.gemini/antigravity-cli/settings.json` (replace `/pa
 }
 ```
 
-## Usage
+</details>
 
-### Live HUD & Quota Card (`agy-quota`)
+---
 
-Once installed, start `agy` and the 3-line HUD appears automatically at the bottom. From any terminal tab:
+## Live HUD & Quota Card (`agy-quota`)
+
+Once installed, start `agy` and the 3-line HUD appears automatically at the bottom. Every refresh atomically writes a snapshot to `~/.gemini/antigravity-cli/statusline-latest.json` so you can check usage from any other terminal tab:
 
 ```bash
 agy-quota               # Detailed summary card (auto EN / ZH)
-agy-quota --watch       # Refresh every 2s (or --watch 5 for every 5s)
+agy-quota --watch       # Refresh every 2s (or --watch 5)
 agy-quota --hud         # Print the compact 3-line HUD
-agy-quota --json        # Print the raw JSON snapshot
-agy-quota --lang en     # Force English output (or --lang zh)
-agy-quota --demo        # Preview with built-in sample data
+agy-quota --json        # Raw JSON snapshot
+agy-quota --lang en     # Force language: en | zh
 ```
 
-### API Cost & Quota Window Valuation (`agy-cost`)
+---
+
+## API Cost & Quota Window Valuation (`agy-cost`)
+
+<p align="center">
+  <img src="assets/cost-preview.svg" alt="agy-cost API value report and quota window back-calculation preview" width="880"/>
+</p>
+
+`agy-cost` reads local transcripts (`~/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl`), separates **Gemini** and **3P** models while showing combined totals, aggregates by base model by default, and back-calculates active 5h/7d window values from `statusline-latest.json`.
 
 ```bash
-agy-cost                                # Gemini + 3P tables, combined summary & active window valuation
-agy-cost --by-effort                    # Break down each model by reasoning effort (low/medium/high/xhigh)
-agy-cost --family gemini                # Filter to Gemini models only (or --family 3p)
-agy-cost --daily                        # Include per-day Gemini / 3P / Total breakdown
-agy-cost --windows                      # Show only current 5h/7d quota window back-calculation
-agy-cost --since 2026-12-01 --plan 250  # Check ROI against a $250/mo plan for a specific period
-agy-cost --today                        # Today's usage only (or --days 7)
-agy-cost --update-pricing               # Optional: sync LiteLLM pricing catalog to local cache
+agy-cost                                # Full report: Gemini + 3P + Combined + Window valuation
+agy-cost --by-effort                    # Expand each model by reasoning effort (low/medium/high/xhigh)
+agy-cost --family gemini                # Only Gemini models (or --family 3p)
+agy-cost --daily                        # Add per-day Gemini / 3P / Total breakdown
+agy-cost --windows                      # Only current 5h/7d quota window back-calculation
+agy-cost --since 2026-12-01 --plan 250  # Check ROI against a $250/mo plan for a date range
+agy-cost --today                        # Today only (or --days 7)
+agy-cost --update-pricing               # Optional: cache latest LiteLLM pricing locally
 agy-cost --json                         # Machine-readable JSON output
-agy-cost --demo                         # Preview with built-in sample data
 ```
 
-#### Tracking Subscription Upgrades (e.g. Pro → Ultra)
+<details>
+<summary><strong>Tracking subscription upgrades (e.g. Pro → Ultra)</strong></summary>
 
-Historical `transcript.jsonl` logs do not store your `plan_tier`. To split historical ROI across subscription upgrades, create `~/.gemini/antigravity-cli/plans.json` (see [examples/plans.example.json](examples/plans.example.json)):
+Historical `transcript.jsonl` files do not store `plan_tier`. To split historical ROI across subscription tiers, create `~/.gemini/antigravity-cli/plans.json` (template: [examples/plans.example.json](examples/plans.example.json)):
 
 ```json
 [
@@ -109,18 +128,21 @@ Historical `transcript.jsonl` logs do not store your `plan_tier`. To split histo
 ]
 ```
 
-Going forward, `statusline.py` automatically appends a line to `~/.gemini/antigravity-cli/plan-history.jsonl` whenever `plan_tier` changes (zero writes on normal turns), and `agy-cost` uses it automatically when `plans.json` is not present.
+Going forward, `statusline.py` automatically appends a timestamped line to `~/.gemini/antigravity-cli/plan-history.jsonl` **only when `plan_tier` changes** (zero disk writes on normal turns). When `plans.json` is absent, `agy-cost` reads `plan-history.jsonl` automatically.
 
-#### Custom Pricing Overrides
+</details>
 
-`agy-cost` resolves model prices in 3 layers (inspired by `ccusage`):
-1. `~/.gemini/antigravity-cli/pricing.json` (user overrides, see [examples/pricing.example.json](examples/pricing.example.json))
-2. Built-in verified official rate table (offline by default, zero network calls)
+<details>
+<summary><strong>Built-in official API pricing table &amp; custom overrides</strong></summary>
+
+`agy-cost` resolves model pricing in 3 layers (inspired by `ccusage`):
+1. `~/.gemini/antigravity-cli/pricing.json` — user overrides (template: [examples/pricing.example.json](examples/pricing.example.json))
+2. Built-in verified rate table below (100% offline by default)
 3. Optional cached LiteLLM catalog (`agy-cost --update-pricing`)
 
-Built-in rates (USD per 1M tokens, checked 2026-12-02):
+Rates in USD per 1M tokens (checked 2026-12-02):
 
-| Family | Model | Input | Cache Read | Output (incl. thinking) | Long-Context Tier |
+| Family | Model | Uncached Input | Cache Read | Output (incl. thinking) | Long-Context Tier |
 | --- | --- | ---: | ---: | ---: | --- |
 | Gemini | `gemini-4-carbon` / `argon` | `$4.00` | `$0.20` (5%) | `$20.00` | Flat |
 | Gemini | `gemini-4-neon` | `$3.00` | `$0.15` (5%) | `$15.00` | Flat |
@@ -134,18 +156,10 @@ Built-in rates (USD per 1M tokens, checked 2026-12-02):
 | 3P | `gpt-oss-120b` (Vertex AI MaaS) | `$0.09` | `$0.009` | `$0.36` | Flat |
 | 3P | `gpt-oss-20b` (Vertex AI MaaS) | `$0.07` | `$0.007` | `$0.25` | Flat |
 
-## Known Limitations & Contributions Welcome
+</details>
 
-We intentionally flag uncertain or approximate rows with `~` instead of pretending they are exact:
-
-1. **`gemini-flash-worker-agy` (help wanted)**: This model ID appears as an internal fast worker invoked by Orchestrator sessions, but its exact underlying model (likely Hydrogen or Flash) is not officially documented. It is currently estimated at the `gemini-4-hydrogen` rate and marked `~`. **If you have verified clues on its exact model/pricing, please open an issue or PR!**
-2. **Orchestrator mid-session model switching**: `gemini-pro-orchestrator-neon` / `carbon` / `argon` may dynamically switch models internally without breaking out sub-call models in `transcript.jsonl`. They are priced using their named primary model and marked `~`.
-3. **Claude prompt-cache write premium**: `transcript.jsonl` reports `input_tokens` and `cache_read_tokens` without splitting out Anthropic's `cache_creation` tokens (which carry a 1.25× 5-minute TTL or 2× 1-hour TTL write multiplier). Billing uncached input at 1× makes 3P Claude totals a **conservative lower bound**. (Gemini 4 uses implicit caching with no write premium.)
-4. **Vertex AI global vs. regional endpoints**: 3P Claude rates use standard pay-as-you-go / Vertex AI global endpoint pricing (which matches Anthropic direct pricing). Regional endpoints that guarantee data residency may add a ~10% premium.
-5. **Quota window back-calculation scope**: `implied_100% = local_spend / used_fraction` only counts `agy` CLI transcripts on this machine. If you also used Antigravity IDE, Desktop App, or another machine on the same account during the active 5h/7d window, the implied window value is a conservative lower bound. Windows under 3% usage show `--` (and 3%–8% are marked `*` as low-sample) to avoid dividing by small rounding jitter.
-6. **Cross-plan historical transcripts**: Older `transcript.jsonl` logs do not record `plan_tier`. Use `plans.json` or `--since/--until` to separate Pro vs. Ultra history.
-
-## Color Thresholds & Terminal Support
+<details>
+<summary><strong>Color thresholds &amp; terminal compatibility</strong></summary>
 
 | Row | Normal | Warning | Critical |
 | --- | --- | --- | --- |
@@ -154,7 +168,35 @@ We intentionally flag uncertain or approximate rows with `~` instead of pretendi
 | **3P** (used %) | `< 75%` terracotta | `75%–90%` soft magenta | `≥ 90%` coral red |
 | **Cache** (hit %) | `≥ 70%` sage green | `30%–70%` amber | `< 30%` muted gray |
 
-> **Terminal note**: Uses 24-bit TrueColor ANSI escape codes. Works best in modern terminals such as Ghostty, iTerm2, WezTerm, Kitty, Alacritty, Warp, VS Code, or Windows Terminal. macOS built-in `Terminal.app` does not support TrueColor and will approximate colors.
+Uses 24-bit TrueColor ANSI escape codes. Works best in Ghostty, iTerm2, WezTerm, Kitty, Alacritty, Warp, VS Code, or Windows Terminal. macOS built-in `Terminal.app` does not support TrueColor and will approximate colors.
+
+</details>
+
+---
+
+## Known Limitations & Help Wanted
+
+Approximate or unconfirmed rows are explicitly marked with `~` rather than presented as exact bills:
+
+1. **`gemini-flash-worker-agy` (clues wanted)**: appears as an internal fast worker inside Orchestrator sessions, but its exact underlying model (likely Hydrogen or Flash) is not officially documented. Currently estimated at the `gemini-4-hydrogen` rate (`~`). **[Have verified clues? Open a pricing issue →](https://github.com/at0rp1d0i-cell/agy-hud/issues/new?template=pricing-clue.yml)**
+2. **Orchestrator mid-session model switching**: `gemini-pro-orchestrator-{neon,carbon,argon}` may switch sub-models dynamically without splitting them in `transcript.jsonl`; priced by its primary model (`~`).
+3. **Claude prompt-cache write premium**: `transcript.jsonl` does not separate Anthropic's `cache_creation` tokens (1.25× 5m / 2× 1h TTL). Billing uncached input at 1× makes 3P Claude totals a **conservative lower bound**. (Gemini 4 uses implicit caching with no write surcharge.)
+4. **Vertex AI endpoints**: 3P Claude uses standard / Vertex AI global pay-as-you-go pricing; regional endpoints with data residency may carry ~10% extra cost.
+5. **Single-machine window valuation**: `implied_100% = local_spend / used_fraction` counts only local `agy` CLI transcripts. Using Antigravity IDE, Desktop App, or another machine on the same account during the active 5h/7d window makes the estimate a conservative lower bound. Windows below 3% usage display `--` (3%–8% are marked `*` as low-sample).
+6. **Historical plan transitions**: older transcripts do not include `plan_tier`; use `plans.json` or `--since/--until` for historical Pro → Ultra splits.
+
+---
+
+## FAQ
+
+- **Does `agy-hud` send any data over the network?**
+  No. Both `statusline.py` and `agy_cost.py` are 100% local and offline by default. The only optional network request is if you explicitly run `agy-cost --update-pricing` to fetch LiteLLM's public JSON price list.
+- **Does `agy-cost` slow down the bottom HUD in `agy`?**
+  No. `statusline.py` never reads `brain/` transcripts — it only parses the small JSON piped from `agy` on stdin.
+- **Why do my 5h/7d implied window values fluctuate early in a window?**
+  Small rounding steps in `remaining_fraction` get amplified when dividing by a tiny `used_fraction`. Once usage passes ~10%, the estimate stabilizes quickly.
+
+---
 
 ## Uninstall
 
@@ -162,12 +204,10 @@ We intentionally flag uncertain or approximate rows with `~` instead of pretendi
 curl -fsSL https://raw.githubusercontent.com/at0rp1d0i-cell/agy-hud/main/install.sh | bash -s -- --uninstall
 ```
 
-Or from a local clone:
+Or from a local clone: `./install.sh --uninstall`.
 
-```bash
-./install.sh --uninstall
-```
+## Contributing & License
 
-## License
+Contributions (especially model pricing updates and clues for unconfirmed worker IDs) are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).

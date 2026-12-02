@@ -1,0 +1,36 @@
+name: Bug Report
+description: Report a rendering issue, wrong calculation, or installer problem.
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / command run
+      placeholder: |
+        Command: agy-cost --by-effort
+        Output or error: ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, terminal emulator, Python version, and `agy` version.
+      placeholder: macOS 15, Ghostty, Python 3.12, agy v2.0.0
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed any personal paths, emails, or prompt content before pasting logs or snapshots.
+          required: true
