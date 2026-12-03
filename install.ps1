@@ -26,7 +26,15 @@ if (-not $PythonCmd) {
     exit 1
 }
 $PythonExe = $PythonCmd.Source
-$StatuslineCommand = "python `"$ScriptDest`""
+$PythonBin = if ($PythonCmd.Name -like "python3*") { "python3" } else { "python" }
+# Antigravity CLI on Windows executes statusLine.command via Go's exec.Command("cmd", "/c", cmd),
+# which escapes inner double quotes as \" so python.exe receives literal quotes in argv[1].
+# Avoid double quotes: pass the bare path when space-free, or use a quote/space-free runpy fallback.
+if ($ScriptDest -match '\s') {
+    $StatuslineCommand = "$PythonBin -c __import__('runpy').run_path(str(__import__('pathlib').Path.home()/'.gemini'/'antigravity-cli'/'statusline.py'),run_name='__main__')"
+} else {
+    $StatuslineCommand = "$PythonBin $ScriptDest"
+}
 
 if ($Uninstall) {
     foreach ($shim in @($QuotaCmd, $CostCmd)) {
@@ -48,6 +56,7 @@ from pathlib import Path
 
 settings_path = Path(sys.argv[1])
 script_dest = sys.argv[2]
+expected_cmd = sys.argv[3]
 
 try:
     data = json.loads(settings_path.read_text(encoding="utf-8"))
@@ -59,13 +68,18 @@ if not isinstance(data, dict):
     sys.exit(0)
 
 sl = data.get("statusLine")
-if isinstance(sl, dict) and script_dest.lower() in str(sl.get("command", "")).lower():
+cmd_lower = str(sl.get("command", "")).lower() if isinstance(sl, dict) else ""
+if isinstance(sl, dict) and (
+    script_dest.lower() in cmd_lower
+    or cmd_lower == expected_cmd.lower()
+    or "'.gemini'/'antigravity-cli'/'statusline.py'" in cmd_lower
+):
     del data["statusLine"]
     tmp = settings_path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, settings_path)
     print(f"Removed statusLine entry from {settings_path}")
-'@ | & $PythonExe - $SettingsPath $ScriptDest
+'@ | & $PythonExe - $SettingsPath $ScriptDest $StatuslineCommand
     }
     Write-Host "agy-hud uninstalled."
     exit 0
@@ -120,8 +134,8 @@ print(f"Updated config:   {settings_path}")
 
 if (-not $NoBin) {
     New-Item -ItemType Directory -Force -Path $BinDir | Out-Null
-    Set-Content -Path $QuotaCmd -Encoding Ascii -Value "@echo off`r`npython `"$ScriptDest`" %*`r`n"
-    Set-Content -Path $CostCmd -Encoding Ascii -Value "@echo off`r`npython `"$CostDest`" %*`r`n"
+    Set-Content -Path $QuotaCmd -Encoding Ascii -Value "@echo off`r`n$PythonBin `"$ScriptDest`" %*`r`n"
+    Set-Content -Path $CostCmd -Encoding Ascii -Value "@echo off`r`n$PythonBin `"$CostDest`" %*`r`n"
     Write-Host "Created shims:    $QuotaCmd, $CostCmd"
     if ($env:PATH -notlike "*$BinDir*") {
         Write-Host ""

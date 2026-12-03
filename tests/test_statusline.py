@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -165,60 +166,90 @@ class StatuslineTests(unittest.TestCase):
             after = json.loads(settings.read_text(encoding="utf-8"))
             self.assertEqual(after, {"model": "test-model"})
 
+    @staticmethod
+    def _find_powershell() -> str:
+        for candidate in ("pwsh", "powershell"):
+            exe = shutil.which(candidate)
+            if not exe:
+                continue
+            try:
+                subprocess.run(
+                    [exe, "-NoProfile", "-Command", "exit 0"],
+                    capture_output=True,
+                    check=True,
+                )
+                return exe
+            except (OSError, subprocess.SubprocessError):
+                continue
+        return "powershell"
+
+    def _run_windows_install_roundtrip(self, home: Path) -> None:
+        ps_exe = self._find_powershell()
+        agy_dir = home / ".gemini" / "antigravity-cli"
+        agy_dir.mkdir(parents=True)
+        settings = agy_dir / "settings.json"
+        settings.write_text(json.dumps({"model": "test-model"}) + "\n", encoding="utf-8")
+
+        env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home)}
+        subprocess.run(
+            [ps_exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1")],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        installed_script = agy_dir / "statusline.py"
+        installed_cost = agy_dir / "agy_cost.py"
+        self.assertTrue(installed_script.exists())
+        self.assertTrue(installed_cost.exists())
+        self.assertTrue((home / ".local" / "bin" / "agy-quota.cmd").exists())
+        self.assertTrue((home / ".local" / "bin" / "agy-cost.cmd").exists())
+
+        updated = json.loads(settings.read_text(encoding="utf-8"))
+        self.assertEqual(updated["model"], "test-model")
+        statusline_cmd = updated["statusLine"]["command"]
+        self.assertIn("statusline.py", statusline_cmd)
+        self.assertNotIn('"', statusline_cmd)
+        self.assertTrue(updated["statusLine"]["enabled"])
+
+        # Execute via ["cmd", "/c", statusline_cmd] to mirror Go's exec.Command("cmd", "/c", cmd)
+        # argument escaping in Antigravity CLI on Windows.
+        demo_bytes = (REPO_ROOT / "examples" / "demo.json").read_bytes()
+        pipe_proc = subprocess.run(
+            ["cmd", "/c", statusline_cmd],
+            input=demo_bytes,
+            env=env,
+            capture_output=True,
+            check=True,
+        )
+        self.assertIn(b"Context", pipe_proc.stdout)
+        self.assertTrue((agy_dir / "statusline-latest.json").exists())
+        self.assertTrue((agy_dir / "plan-history.jsonl").exists())
+
+        subprocess.run(
+            [ps_exe, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1"), "-Uninstall"],
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        self.assertFalse(installed_script.exists())
+        self.assertFalse(installed_cost.exists())
+        after = json.loads(settings.read_text(encoding="utf-8"))
+        self.assertEqual(after, {"model": "test-model"})
+
     @unittest.skipUnless(sys.platform == "win32", "install.ps1 targets Windows")
     def test_windows_install_and_uninstall_preserve_existing_settings(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            home = Path(tmp)
-            agy_dir = home / ".gemini" / "antigravity-cli"
-            agy_dir.mkdir(parents=True)
-            settings = agy_dir / "settings.json"
-            settings.write_text(json.dumps({"model": "test-model"}) + "\n", encoding="utf-8")
+            self._run_windows_install_roundtrip(Path(tmp))
 
-            env = {**os.environ, "HOME": tmp, "USERPROFILE": tmp}
-            subprocess.run(
-                ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1")],
-                env=env,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=True,
-            )
-            installed_script = agy_dir / "statusline.py"
-            installed_cost = agy_dir / "agy_cost.py"
-            self.assertTrue(installed_script.exists())
-            self.assertTrue(installed_cost.exists())
-            self.assertTrue((home / ".local" / "bin" / "agy-quota.cmd").exists())
-            self.assertTrue((home / ".local" / "bin" / "agy-cost.cmd").exists())
-
-            updated = json.loads(settings.read_text(encoding="utf-8"))
-            self.assertEqual(updated["model"], "test-model")
-            self.assertIn("statusline.py", updated["statusLine"]["command"])
-            self.assertTrue(updated["statusLine"]["enabled"])
-
-            demo_bytes = (REPO_ROOT / "examples" / "demo.json").read_bytes()
-            pipe_proc = subprocess.run(
-                [sys.executable, str(installed_script)],
-                input=demo_bytes,
-                env=env,
-                capture_output=True,
-                check=True,
-            )
-            self.assertIn(b"Context", pipe_proc.stdout)
-            self.assertTrue((agy_dir / "statusline-latest.json").exists())
-            self.assertTrue((agy_dir / "plan-history.jsonl").exists())
-
-            subprocess.run(
-                ["pwsh", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(REPO_ROOT / "install.ps1"), "-Uninstall"],
-                env=env,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=True,
-            )
-            self.assertFalse(installed_script.exists())
-            self.assertFalse(installed_cost.exists())
-            after = json.loads(settings.read_text(encoding="utf-8"))
-            self.assertEqual(after, {"model": "test-model"})
+    @unittest.skipUnless(sys.platform == "win32", "install.ps1 targets Windows")
+    def test_windows_install_handles_spaces_in_userprofile(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "User With Spaces"
+            self._run_windows_install_roundtrip(home)
 
 
 if __name__ == "__main__":
